@@ -1,0 +1,23 @@
+# GR00T-N1.6 on both benchmarks (safevla/evalkit/adapters/gr00t.py).
+adapter: gr00t
+ckpt_id: TJ-chen/GR00T-N1.6-LIBERO-* | Abhi03/grootn16_robocasa365_multitask_learning checkpoint-120000
+libero:
+  venv: gr00t
+  source: gr00t                  # Isaac-GR00T n1.6.1-release
+  server: generic
+  ckpt:                          # third-party per-suite fine-tunes, pinned 2026-09-19
+    libero_spatial: TJ-chen/GR00T-N1.6-LIBERO-Spatial@94cd87ad49fad958ad86a1c6b164fc02be24f729
+    libero_object: TJ-chen/GR00T-N1.6-LIBERO-Object@424afadfa4899585c7ed7b07df97a62cde9f206c
+    libero_goal: TJ-chen/GR00T-N1.6-LIBERO-Goal@bc9d9df1f6d1c6928e083e875ef41b0c5cdb40b4
+    libero_10: TJ-chen/GR00T-N1.6-LIBERO-Long@324482759779a9495108c41fdc71505da75be474
+  execute_steps: 8
+  gripper: openvla               # GR00T emits the gripper in [0, 1]
+robocasa365-atomic-seen:
+  venv: gr00t
+  source: gr00t-rc               # Abhiram824/grootn16 a21fc9af, as in pretrain_v1
+  server: generic
+  ckpt: Abhi03/grootn16_robocasa365_multitask_learning
+  revision: a18827d53a713bff27a78925f021bc57e0f55512
+  subdir: checkpoint-120000
+  num_denoise_steps: 4
+  execute_steps: 8

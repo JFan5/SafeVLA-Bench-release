@@ -1,0 +1,27 @@
+# Host paths for evalkit on one workstation (RTX 3090 24 GB). Built by shells/setup_evalkit.sh.
+# Selected with SAFEVLA_HOST=example.
+root: /path/to/safevla-bench
+venvs:
+  libero-bench: /path/to/safevla-bench/envs/libero-bench      # LIBERO sim + scoring
+  robocasa-bench: /path/to/safevla-bench/envs/robocasa-bench  # RoboCasa365 sim
+  openpi: /path/to/safevla-bench/envs/openpi
+  openpi-rc: /path/to/safevla-bench/envs/openpi-rc
+  gr00t: /path/to/safevla-bench/envs/gr00t
+  lerobot: /path/to/safevla-bench/envs/lerobot
+  openvla-oft: /path/to/safevla-bench/envs/openvla-oft
+sources:
+  libero: /path/to/safevla-bench/deps/LIBERO              # 8f1084e
+  robocasa: /path/to/safevla-bench/deps/robocasa          # b4684e6 (pretrain_v1)
+  openpi: /path/to/safevla-bench/deps/openpi              # 215abfb
+  openpi-rc: /path/to/safevla-bench/deps/openpi-rc        # 5a6beda
+  gr00t: /path/to/safevla-bench/deps/Isaac-GR00T          # n1.6.1-release (LIBERO)
+  gr00t-rc: /path/to/safevla-bench/deps/gr00t-rc          # Abhiram824/grootn16 a21fc9af (RoboCasa)
+  openvla-oft: /path/to/safevla-bench/deps/openvla-oft    # e4287e9
+env:
+  HF_HOME: /path/to/safevla-bench/weights/hf
+  OPENPI_DATA_HOME: /path/to/safevla-bench/weights/openpi
+  LIBERO_CONFIG_PATH: /path/to/safevla-bench/deps/libero_config
+  MUJOCO_GL: egl
+  PYOPENGL_PLATFORM: egl
+  MUJOCO_EGL_DEVICE_ID: "0"
+  XLA_PYTHON_CLIENT_MEM_FRACTION: "0.70"   # JAX shares the 24 GB card with the EGL renderer

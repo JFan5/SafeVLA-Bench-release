@@ -1,0 +1,67 @@
+[project]
+name = "safevla"
+version = "0.1.0"
+description = "SafeVLA-Bench: post-hoc STL safety evaluation for vision-language-action policies"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4",
+    "torchvision",
+    # Core ML
+    "transformers>=4.40.0,<4.46.0",
+    "accelerate>=0.30.0",
+    "peft>=0.10.0",
+    "datasets",
+    "einops",
+    "timm>=0.9.10,<1.0.0",
+    # Config & logging
+    "hydra-core",
+    "omegaconf",
+    "pyyaml",
+    "wandb",
+    # Scientific
+    "numpy",
+    "scipy",
+    "matplotlib",
+    # numpy-2 compat: 0.3.x ships a numpy-1 binary extension that imports
+    # broken under numpy>=2; 0.4+ adds numpy-2 support. Pinned because TF
+    # was the historical numpy-2-incompat puller and we removed it (2026-05-03).
+    "ml_dtypes>=0.4",
+    # Utilities
+    "imageio",
+    "imageio-ffmpeg",
+    "tqdm",
+    # evalkit transport (safevla/evalkit/transports.py)
+    "msgpack",
+    # STL
+    "rtamt",
+    # Simulation
+    "mujoco",
+    "robosuite==1.4.0",
+    "bddl",
+    # LIBERO implicit deps (not declared in its setup.py)
+    "easydict",
+    "cloudpickle",
+    "gym",
+    "termcolor",
+    "ipython",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.uv]
+find-links = ["https://download.pytorch.org/whl/cu128"]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }

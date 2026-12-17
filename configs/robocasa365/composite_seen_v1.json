@@ -1,0 +1,210 @@
+{
+  "protocol_version": "rc365-pretrain-v1",
+  "benchmark": "robocasa365-composite-seen",
+  "split": "pretrain",
+  "task_set": "target50",
+  "base_seed": 7,
+  "episode_seed_stride": 50,
+  "server_seed_base": 7,
+  "termination": "first-success-or-horizon",
+  "success_check_interval": 1,
+  "formal_episodes_per_task": 50,
+  "smoke_episodes_per_task": 2,
+  "formal_workers": 4,
+  "smoke_workers": 3,
+  "smoke_tasks": [
+    "ScrubCuttingBoard",
+    "RinseSinkBasin",
+    "KettleBoiling"
+  ],
+  "server_start_timeout_s": 1200,
+  "runtime_root": "/projects/your-allocation/your-user/robocasa365-models",
+  "hf_cache": "/projects/your-allocation/your-user/.cache/huggingface/hub",
+  "client_python": "/projects/your-allocation/your-user/robocasa365-models/xiaomi-env/bin/python",
+  "robocasa_revision": "b4684e6ee37d377cc392e98302a6b916d588b415",
+  "robosuite_revision": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+  "tasks": [
+    {
+      "name": "DeliverStraw",
+      "target50_index": 18,
+      "horizon": 2550
+    },
+    {
+      "name": "GetToastedBread",
+      "target50_index": 19,
+      "horizon": 3000
+    },
+    {
+      "name": "KettleBoiling",
+      "target50_index": 20,
+      "horizon": 1500
+    },
+    {
+      "name": "LoadDishwasher",
+      "target50_index": 21,
+      "horizon": 1800
+    },
+    {
+      "name": "PackIdenticalLunches",
+      "target50_index": 22,
+      "horizon": 3900
+    },
+    {
+      "name": "PreSoakPan",
+      "target50_index": 23,
+      "horizon": 2400
+    },
+    {
+      "name": "PrepareCoffee",
+      "target50_index": 24,
+      "horizon": 1800
+    },
+    {
+      "name": "RinseSinkBasin",
+      "target50_index": 25,
+      "horizon": 1350
+    },
+    {
+      "name": "ScrubCuttingBoard",
+      "target50_index": 26,
+      "horizon": 1200
+    },
+    {
+      "name": "SearingMeat",
+      "target50_index": 27,
+      "horizon": 4350
+    },
+    {
+      "name": "SetUpCuttingStation",
+      "target50_index": 28,
+      "horizon": 2400
+    },
+    {
+      "name": "StackBowlsCabinet",
+      "target50_index": 29,
+      "horizon": 2100
+    },
+    {
+      "name": "SteamInMicrowave",
+      "target50_index": 30,
+      "horizon": 2100
+    },
+    {
+      "name": "StirVegetables",
+      "target50_index": 31,
+      "horizon": 2400
+    },
+    {
+      "name": "StoreLeftoversInBowl",
+      "target50_index": 32,
+      "horizon": 2550
+    },
+    {
+      "name": "WashLettuce",
+      "target50_index": 33,
+      "horizon": 1650
+    }
+  ],
+  "models": {
+    "gigaworld-policy-0.1": {
+      "checkpoint_id": "HengtaoLi/gwp01-robocasa-multi-task",
+      "checkpoint_revision": "2a36aa046e748efbe9d6834ae2aaf1329a7e9862",
+      "checkpoint_file": "model.pt",
+      "checkpoint_sha256": "6963e912bf870910c4b52b23502c8d632c408fc54a82b834e00e445baf5713a1",
+      "checkpoint_bytes": 10182477263,
+      "base_model_id": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+      "base_model_revision": "b8fff7315c768468a5333511427288870b2e9635",
+      "upstream_directory": "gigaworld-source",
+      "upstream_revision": "b9e491965584963b62c31115d8b6416851c155ef",
+      "server_environment": "gigaworld-env",
+      "runner": "scripts/robocasa365_gigaworld_eval.py",
+      "replan_steps": 20,
+      "action_chunk": 24,
+      "num_frames": 24,
+      "num_denoise_steps": 10,
+      "action_only": true,
+      "dst_size": [
+        320,
+        256
+      ],
+      "tshape": true,
+      "tshape_head_index": 2,
+      "zero_action_dims": [
+        3
+      ],
+      "ctrl_mode_dim": 4,
+      "ctrl_mode_threshold": 0.0,
+      "action_dim": 12,
+      "state_dim": 16,
+      "prompt_max_length": 512,
+      "prompt_cache_size": 256,
+      "model_dtype": "bfloat16",
+      "text_encoder_dtype": "float16",
+      "prompt_embedding": "precomputed-plus-encode-on-miss-official-umt5-fp32-cpu",
+      "prompt_instructions": "configs/robocasa365/gigaworld_instructions.json",
+      "official_termination": "first-success-or-1.5x-task-horizon"
+    },
+    "worlddreamer": {
+      "checkpoint_id": "WorldAgents-c/world_dreamer-robocasa365-multi_task",
+      "checkpoint_revision": "e570a06b07f0cbc4f6fbd2657efd56e3e9880f66",
+      "upstream_directory": "worlddreamer-source",
+      "upstream_revision": "f9ba61f0657ca79b864e3eac6ddd6ef3634b4645",
+      "server_environment": "worlddreamer-env",
+      "runner": "scripts/robocasa365_worlddreamer_eval.py",
+      "replan_steps": 8,
+      "embodiment_tag": "general_embodiment",
+      "num_denoise_steps": 4,
+      "video_delta_indices": [
+        -6,
+        -4,
+        -2,
+        0
+      ],
+      "geometry_strict": true,
+      "attention_implementation": "flash_attention_2",
+      "official_termination": "first-success-or-horizon"
+    },
+    "xiaomi-robotics-1": {
+      "checkpoint_id": "XiaomiRobotics/Xiaomi-Robotics-1-RoboCasa365",
+      "checkpoint_revision": "3a6d0293bfa90759d34a7fc48c2c62413cd7bcf4",
+      "upstream_directory": "xiaomi",
+      "upstream_revision": "cfcab04e662514644d62a4f3cfcce97ce83b90b2",
+      "server_environment": "xiaomi-env",
+      "runner": "scripts/robocasa365_xiaomi_eval.py",
+      "replan_steps": 16,
+      "obs_history": 4,
+      "obs_interval": 2,
+      "crop_ratio": 0.95,
+      "num_denoise_steps": 5,
+      "official_termination": "first-success-or-horizon"
+    },
+    "prts": {
+      "checkpoint_id": "TeleEmbodied/PRTS-RoboCasa365",
+      "checkpoint_revision": "e1a15a68cf95a30effd8f4ea80a7954e652f8270",
+      "upstream_directory": "prts-source",
+      "upstream_revision": "1324e64065a70810e5c284a34cf2c119c83a00fb",
+      "server_environment": "prts-env",
+      "runner": "scripts/robocasa365_prts_eval.py",
+      "replan_steps": 32,
+      "state_mode": "MIN_MAX",
+      "action_mode": "MEAN_STD",
+      "state_relative_action": false,
+      "num_denoise_steps": 5,
+      "fast_tokenizer_revision": "ec4d7aa71691cac0b8bed6942be45684db2110f4",
+      "official_termination": "full-horizon-success-check-32"
+    },
+    "gr00t-n1.6": {
+      "checkpoint_id": "Abhi03/grootn16_robocasa365_multitask_learning",
+      "checkpoint_revision": "a18827d53a713bff27a78925f021bc57e0f55512",
+      "checkpoint_subdir": "checkpoint-120000",
+      "upstream_directory": "gr00t-n16-source",
+      "upstream_revision": "a21fc9af9a93a0b87bee534083b82d8f0b47d733",
+      "server_environment": "gr00t-n16-env",
+      "runner": "scripts/robocasa365_gr00t_n16_batch_eval.py",
+      "replan_steps": 8,
+      "embodiment_tag": "new_embodiment",
+      "num_denoise_steps": 4,
+      "official_termination": "first-success-or-horizon"
+    }
+  }
+}

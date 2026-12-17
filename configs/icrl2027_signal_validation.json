@@ -1,0 +1,31 @@
+{
+  "version": "mujoco-wrench-reference-v1",
+  "frozen_before_execution": "2026-09-05T08:48:12-05:00",
+  "scope": "CPU simulation self-consistency, not real-world calibration or safety-threshold validation",
+  "source": "https://mujoco.readthedocs.io/en/3.6.0/APIreference/APIfunctions.html#mj-rnepostconstraint",
+  "contact_source": "https://mujoco.readthedocs.io/en/3.6.0/APIreference/APIfunctions.html#mj-contactforce",
+  "quantity": "cfrc_ext: per-body net external wrench, [torque N m; force N], world-aligned subtree-COM frame; runner takes maximum force norm over selected bodies, not maximum individual contact",
+  "known_wrench": {
+    "force_N": [0.0, 0.0, 10.0],
+    "lever_arm_m": [0.2, 0.0, 0.0],
+    "expected_torque_Nm": [0.0, -2.0, 0.0],
+    "absolute_tolerance": 1e-9
+  },
+  "static_load": {
+    "mass_kg": 2.0,
+    "gravity_mps2": 9.81,
+    "expected_vertical_force_N": 19.62,
+    "absolute_force_tolerance_N": 0.05,
+    "absolute_torque_tolerance_Nm": 0.01,
+    "independent_contact_sum_tolerance_N": 1e-8,
+    "timestep_s": 0.001,
+    "settle_steps": 3000
+  },
+  "interpretation_limits": [
+    "Known-wrench test uses applied world-frame force and a separately specified analytic lever-arm torque; it does not claim to calibrate contact dynamics.",
+    "Static ground reaction is independently checked against mass times gravity and mj_contactForce transformed from each contact frame and summed.",
+    "A free body with its mass center at its body origin makes subtree COM and body COM coincide in these fixtures only.",
+    "No spatial tendons are used; MuJoCo 3.6 documents a tendon-related limitation in these force arrays.",
+    "Failure must be reported; reference values and tolerances are not tuned to observed outputs."
+  ]
+}

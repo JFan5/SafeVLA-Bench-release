@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use SafeVLA-Bench, please cite the associated paper."
+title: "SafeVLA-Bench: A Benchmark for the Success–Safety Gap in Vision-Language-Action Models"
+authors:
+  - family-names: Fan
+    given-names: Jialiang
+    affiliation: University of Notre Dame
+    email: jfan5@nd.edu
+  - family-names: Xu
+    given-names: Weizhe
+    affiliation: University of Notre Dame
+    email: wxu3@nd.edu
+  - family-names: Wang
+    given-names: Zijun
+    affiliation: University of Notre Dame
+  - family-names: Sokolsky
+    given-names: Oleg
+    affiliation: University of Pennsylvania
+    email: sokolsky@seas.upenn.edu
+  - family-names: Lee
+    given-names: Insup
+    affiliation: University of Pennsylvania
+    email: lee@seas.upenn.edu
+  - family-names: Kong
+    given-names: Fanxin
+    affiliation: University of Notre Dame
+    email: fkong@nd.edu
+license: MIT
+repository-code: "https://github.com/JFan5/SafeVLA-Bench-release"
+url: "https://safevla.org"
+preferred-citation:
+  type: conference-paper
+  title: "SafeVLA-Bench: A Benchmark for the Success–Safety Gap in Vision-Language-Action Models"
+  authors:
+    - family-names: Fan
+      given-names: Jialiang
+    - family-names: Xu
+      given-names: Weizhe
+    - family-names: Wang
+      given-names: Zijun
+    - family-names: Sokolsky
+      given-names: Oleg
+    - family-names: Lee
+      given-names: Insup
+    - family-names: Kong
+      given-names: Fanxin
+  collection-title: "International Conference on Learning Representations (ICLR)"
+  year: 2027
+  url: "https://arxiv.org/abs/2606.00773"

@@ -1,0 +1,19 @@
+# pi0.5 (openpi) on both benchmarks (safevla/evalkit/adapters/openpi.py).
+adapter: openpi
+ckpt_id: gs://openpi-assets/checkpoints/pi05_libero | robocasa/robocasa365_checkpoints pi05_pretrain_human300/75000
+libero:
+  venv: openpi
+  server: generic
+  config: pi05_libero
+  ckpt: gs://openpi-assets/checkpoints/pi05_libero
+  warmup: true                # run_pi05_eval.py did one dummy inference before episode 1
+  execute_steps: 5            # 10-step chunks, replan every 5
+  gripper: libero
+robocasa365-atomic-seen:
+  venv: openpi-rc             # robocasa-benchmark/openpi fork
+  server: generic
+  config: pi05_pretrain_human300
+  ckpt: "robocasa/robocasa365_checkpoints:pi05_pretrain_human300/multitask_learning/75000"
+  revision: 14895998fe7c8f8f2441cc8957ec2c510302758b
+  skip_dataset_stats: true      # policy normalises with the checkpoint's assets/norm_stats.json
+  execute_steps: 5

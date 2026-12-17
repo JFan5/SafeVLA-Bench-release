@@ -1,0 +1,5 @@
+{
+  "runtime_root": "/path/to/robocasa365-models",
+  "hf_cache": "/path/to/storage/.cache/hugging_face/hub",
+  "client_python": "/path/to/robocasa365-models/xiaomi-env/bin/python"
+}

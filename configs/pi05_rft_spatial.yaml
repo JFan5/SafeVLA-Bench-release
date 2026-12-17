@@ -1,0 +1,26 @@
+# pi0.5 VSI-filtered RFT on LIBERO-Spatial — frozen protocol. create_run copies this into every run.
+benchmark: libero_spatial
+task_ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+split_seed: 2027          # same three-way official-reset split as the OpenVLA study (10 val / 20 test / 20 train)
+validation_states: 10
+test_states: 20
+max_episode_steps: 300
+base_checkpoint: gs://openpi-assets/checkpoints/pi05_libero
+sample:
+  samples_per_reset: 8
+  train_states: 20        # per task; 0 = every train reset in the manifest
+  base_seed: 42           # env seed and flow-matching noise seed derive from (base_seed, task, reset, sample)
+select:
+  fraction: 0.5           # k = round(fraction x #safe successes) per task, shared by arms B/C/D
+  seed: 42
+train:                    # LoRA on top of pi05_libero; num_train_steps = 2 epochs over the largest arm
+  batch_size: 32
+  epochs: 2
+  peak_lr: 2.5e-5
+  warmup_steps: 200
+  decay_lr: 2.5e-6
+  num_workers: 8
+  log_interval: 50
+  save_interval: 1000
+eval:
+  seed_base: 100000       # seed = seed_base + task*1000 + ordinal, identical across arms (paired)

@@ -1,0 +1,14 @@
+# Zero-action model for pipeline checks (safevla/evalkit/adapters/fake.py).
+adapter: fake
+ckpt_id: none
+libero:
+  venv: libero-bench
+  server: generic
+  chunk: 10
+  execute_steps: 5
+  gripper: libero
+robocasa365-atomic-seen:
+  venv: robocasa-bench
+  server: generic
+  chunk: 16
+  execute_steps: 8

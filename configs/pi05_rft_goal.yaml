@@ -1,0 +1,26 @@
+# pi0.5 flow-DPO on LIBERO-Goal (rebuttal, 2026-11-09). Same protocol as configs/pi05_rft_spatial.yaml; only the suite changes.
+benchmark: libero_goal
+task_ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+split_seed: 2027
+validation_states: 10
+test_states: 20
+max_episode_steps: 300
+base_checkpoint: gs://openpi-assets/checkpoints/pi05_libero
+sample:
+  samples_per_reset: 8
+  train_states: 20
+  base_seed: 42
+select:
+  fraction: 0.5
+  seed: 42
+train:
+  batch_size: 32
+  epochs: 2
+  peak_lr: 2.5e-5
+  warmup_steps: 200
+  decay_lr: 2.5e-6
+  num_workers: 8
+  log_interval: 50
+  save_interval: 1000
+eval:
+  seed_base: 100000

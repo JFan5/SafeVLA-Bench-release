@@ -1,0 +1,26 @@
+# Task 03 engineering pilot, NOT a frozen formal study.
+stage: pilot
+base_config: configs/libero_safevla_pku_semantic.yaml
+model_id: openvla/openvla-7b-finetuned-libero-spatial
+revision: 962318cec55ac10993ff0f5f43eda9a270b4c873
+code_revision: 47a0ec7fc4ec123775a391911046cf33cf9ed83f
+unnorm_key: libero_spatial
+task_suite: libero_spatial
+task_ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+num_steps: 20
+group_size: 6
+micro: 4
+max_tf_steps: 0
+max_episode_steps: 300
+learning_rate: 0.00005
+clip_eps: 0.2
+kl_beta: 0.0
+eval_every: 10
+eval_episodes_per_task: 2
+split_seed: 2027
+validation_states: 10
+test_states: 20
+arms:
+  B: {agg: vsi, lambda_safety: 0.0}
+  C: {agg: vsi, lambda_safety: 1.0}
+  D: {agg: binary, lambda_safety: 1.0}

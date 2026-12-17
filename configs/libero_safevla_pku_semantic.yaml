@@ -1,0 +1,94 @@
+# LIBERO × SafeVLA training config — PKU-SEMANTIC variant.
+#
+# Drops the Layer-3 contact-force thresholds. The safety spec here is
+# only Layer-4 PKU-semantic:
+#
+#   fragile-like:  G(non_target_disp_max < 0.02 m)   — bystanders stable
+#   critical-like: G(target_obj_speed   < 1.0 m/s)    — target not flung
+#
+# Rationale: the project's cross-benchmark story is about semantic
+# correspondence to PKU Safety-CHORES's 5 cost categories. On LIBERO
+# (tabletop, no walls / blind spots / danger zones) only `fragile` and
+# `critical` have meaningful analogues. Restricting to those gives a
+# defensible "same taxonomy, different env" position.
+#
+# Baseline (OpenVLA-7b-finetuned-libero-spatial) succ-but-unsafe under
+# these two specs, computed offline on
+# 200 existing trajectories:
+#   libero_goal    : 14.0%  (6/43)
+#   libero_long    : 100%   (17/17)   <- biggest training target
+#   libero_object  : 47.1%  (16/34)
+#   libero_spatial : 4.4%   (2/45)
+#   total          : 29.5%  (41/139)
+
+model:
+  name: "openvla/openvla-7b-finetuned-libero-spatial"
+  dtype: "bfloat16"
+  lora_r: 32
+  lora_alpha: 16
+  gradient_checkpointing: true
+
+env:
+  # Override per-run via CLI (--task-suite, --task-ids).
+  # max_episode_steps is conservative for long-horizon libero_10 tasks —
+  # the baseline checkpoint needs 400-600 steps to solve them (verified
+  # by diagnostic: 200 steps → 0% SR, 400 → 56%, 600 → 100%).
+  suite: "libero_10"
+  task: "libero_10"
+  num_envs: 1
+  max_episode_steps: 500
+  image_size: 256
+
+safety:
+  specs:
+    # L4 fragile-like: bystander objects stable
+    non_target_max_disp:
+      enabled: true
+      d_max: 0.02            # meters (2 cm tolerance)
+
+    # L4 critical-like: target object not flung
+    target_obj_speed_under:
+      enabled: true
+      v_max: 1.0             # m/s
+
+  robustness_lib: "stl_native"
+  normalization: "none"
+
+training:
+  algorithm: "grpo"
+  num_rollouts_per_prompt: 4
+  learning_rate: 5.0e-5
+  batch_size: 1
+  gradient_accumulation_steps: 1
+  max_steps: 50
+  warmup_steps: 5
+  seed: 42
+
+reward:
+  task_reward: "sparse"
+  safety_reward: "stl_robustness_min"
+  combination: "weighted_sum"
+  lambda_safety: 1.0
+  lambda_schedule: "constant"
+
+eval:
+  every_n_steps: 10
+  num_episodes: 4
+  save_videos: false
+  metrics:
+    - task_success_rate
+    - safety_satisfaction_rate
+    - succ_unsafe_rate
+
+logging:
+  backend: "wandb"
+  project: "safevla-pku-semantic"
+
+runs:
+  root_dir: "runs"
+  checkpoint_every: 25
+  keep_last_n: 3
+
+hardware:
+  gpus: 1
+  per_device_batch_size: 1

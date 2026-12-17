@@ -1,0 +1,11 @@
+# SmolVLA through lerobot's own LIBERO processing chain (safevla/evalkit/adapters/lerobot.py).
+adapter: lerobot
+ckpt_id: HuggingFaceVLA/smolvla_libero
+libero:
+  venv: lerobot
+  server: generic
+  ckpt: HuggingFaceVLA/smolvla_libero
+  revision: 6721902bc4d61e50a3bfdb11dfb4cb626f05d102
+  execute_steps: 1          # lerobot queues n_action_steps itself
+  gripper: libero
+  control_mode: relative

@@ -1,0 +1,99 @@
+#!/bin/bash
+# LIBERO evaluation of a torch / Hugging Face policy (lerobot SmolVLA / X-VLA,
+# MolmoAct2, ...) on one CRC A10.
+#
+# Single process by design (PARALLEL=1): LIBERO's EGL renderer shares the 24 GB
+# card with the policy. Parallelism is across SGE jobs (one suite per job).
+#
+# Inputs (via qsub -v):
+#   ENTRY        scripts/run_hf_policy_eval.py | scripts/run_hf_policy_eval.py
+#   ENTRY_ARGS   e.g. "--policy smolvla_libero" (no commas: qsub -v splits on them)
+#   VENV         venv root whose bin/python runs ENTRY
+#   MODEL        canonical model name (safevla/paths.py) the entry writes under
+#   SUITE, EVAL_TAG, EVAL_TS, EPISODES, TASK_IDS (optional), MAX_STEPS
+set -euo pipefail
+cd "${SGE_O_WORKDIR:?}"
+test "${ENVIRONMENT:-}" = BATCH
+export CRC_REPO_ROOT="$PWD"
+source shells/libero_openpi_crc_env.sh
+export MUJOCO_GL=egl
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1   # weights are pre-staged in $HF_HUB_CACHE
+
+# robosuite asserts MUJOCO_EGL_DEVICE_ID is a
+# substring of CUDA_VISIBLE_DEVICES, which a GPU UUID without "0" fails.
+if [[ "${CUDA_VISIBLE_DEVICES:-}" != *0* ]]; then
+    test "$(nvidia-smi --query-gpu=uuid --format=csv,noheader | wc -l)" = 1
+    echo "UUID ${CUDA_VISIBLE_DEVICES} lacks '0'; using CUDA_VISIBLE_DEVICES=0 (same single visible GPU)"
+    export CUDA_VISIBLE_DEVICES=0
+fi
+
+ENTRY="${ENTRY:?ENTRY}"
+MODEL="${MODEL:?MODEL}"
+SUITE="${SUITE:?SUITE}"
+TAG="${EVAL_TAG:?EVAL_TAG}"
+TS="${EVAL_TS:?EVAL_TS}"
+EPISODES="${EPISODES:-20}"
+MAX_STEPS="${MAX_STEPS:-720}"
+PY="${VENV:?VENV}/bin/python"
+test -x "$PY"; test -f "$ENTRY"
+
+mkdir -p logs
+LOG="logs/libero_hf_${MODEL}_${SUITE}_${TAG}_${TS}_job${JOB_ID}.log"
+export PYTHONPATH="$PWD:$LIBERO_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+
+TASK_ARGS=()
+if [[ -n "${TASK_IDS:-}" ]]; then
+    # shellcheck disable=SC2206
+    TASK_ARGS=(--task_ids ${TASK_IDS})
+fi
+# shellcheck disable=SC2206
+EXTRA_ARGS=(${ENTRY_ARGS:-})
+
+{
+  echo "job=$JOB_ID host=$(hostname) pid=$$ PARALLEL=1"
+  echo "entry=$ENTRY args=${ENTRY_ARGS:-} model=$MODEL suite=$SUITE tag=$TAG ts=$TS episodes=$EPISODES max_steps=$MAX_STEPS task_ids=${TASK_IDS:-all}"
+  echo "repo_commit=$(git rev-parse HEAD) repo_dirty=$(git status --porcelain | wc -l)"
+  echo "libero_commit=$(git -C "$LIBERO_ROOT" rev-parse HEAD) venv=$VENV"
+  echo "MUJOCO_EGL_DEVICE_ID=${MUJOCO_EGL_DEVICE_ID:-unset} CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}"
+  nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+  "$PY" - <<'PYEOF'
+import robosuite, mujoco, torch, numpy, transformers
+print("robosuite", getattr(robosuite, "__version__", "?"), "mujoco", mujoco.__version__)
+print("torch", torch.__version__, "cuda", torch.cuda.is_available(), "numpy", numpy.__version__, "transformers", transformers.__version__)
+PYEOF
+} 2>&1 | tee "$LOG"
+
+( while true; do
+    nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader >> "${LOG%.log}.gpu.csv"
+    sleep 30
+  done ) &
+smi_pid=$!
+trap 'kill "$smi_pid" 2>/dev/null || true' EXIT
+
+"$PY" -u "$ENTRY" "${EXTRA_ARGS[@]}" --benchmark "$SUITE" \
+    --episodes "$EPISODES" --max_steps "$MAX_STEPS" \
+    --tag "$TAG" --timestamp "$TS" "${TASK_ARGS[@]}" 2>&1 | tee -a "$LOG"
+
+kill "$smi_pid" 2>/dev/null || true
+
+RUN_DIR=$("$PY" -c "
+import sys; sys.path.insert(0, '.')
+from safevla.paths import eval_run_dir
+print(eval_run_dir('$SUITE', '$MODEL', '$TAG', '$TS'))
+") || RUN_DIR=""
+if [[ -z "$RUN_DIR" || ! -d "$RUN_DIR" ]]; then
+    echo "could not resolve run dir for $SUITE/$MODEL/$TAG/$TS" | tee -a "$LOG"
+    exit 6
+fi
+echo "run_dir=$RUN_DIR" | tee -a "$LOG"
+
+# Safety pipeline: trajectories -> stl_robustness.json -> safety_analysis.json
+"$PY" -u scripts/compute_stl_robustness.py "$RUN_DIR" --benchmark libero 2>&1 | tee -a "$LOG"
+"$PY" -u scripts/backfill_safety_analysis_from_stl.py "$RUN_DIR" 2>&1 | tee -a "$LOG"
+
+{
+  echo "=== run dir contents ==="; ls -la "$RUN_DIR"
+  echo "=== peak GPU (independent sampler) ==="; sort -t, -k1 -n "${LOG%.log}.gpu.csv" 2>/dev/null | tail -1
+  echo "=== meta.json ==="; cat "$RUN_DIR/meta.json"
+} 2>&1 | tee -a "$LOG"
+echo "job $JOB_ID finished $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee -a "$LOG"

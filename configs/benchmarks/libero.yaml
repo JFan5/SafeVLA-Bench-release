@@ -1,0 +1,7 @@
+# LIBERO protocol for evalkit.
+# Initial state of episode ep is the suite's official init_states[ep], env seed = ep (LiberoEvalRunner).
+suites: [libero_spatial, libero_object, libero_goal, libero_10]
+episodes_per_task: 20
+max_episodes_per_task: 50     # only 50 official init states per task
+max_steps: 720
+smoke: {task_ids: [0, 1], episodes_per_task: 2}

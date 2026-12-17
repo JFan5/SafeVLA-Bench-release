@@ -1,0 +1,43 @@
+#!/bin/bash
+#$ -S /bin/bash
+#$ -cwd
+#$ -q gpu
+#$ -N rc365-model-eval
+#$ -pe smp 8
+#$ -l gpu_card=1
+#$ -l hostname=qa-a10-*
+#$ -l m_mem_free=8G
+#$ -l h_rt=02:00:00
+#$ -j y
+#$ -o logs
+#$ -v BASH_ENV=/dev/null
+
+set -euo pipefail
+cd "${CRC_REPO_ROOT:-${SGE_O_WORKDIR:?Submit from the safevla-bench repository root}}"
+test "${ENVIRONMENT:-}" = BATCH
+test -n "${JOB_ID:-}"
+source shells/robocasa365_crc_env.sh
+test -n "${CUDA_VISIBLE_DEVICES:-}"
+[[ "$CUDA_VISIBLE_DEVICES" != *,* && "$CUDA_VISIBLE_DEVICES" != -1 ]]
+test "${NSLOTS:-0}" -ge 8
+test -f scripts/launch_robocasa365_batch.py
+
+export PATH="$HOME/.local/bin:$PATH"
+export PARALLEL=1
+export MUJOCO_GL=egl
+export PYTHONUNBUFFERED=1
+export PYTHONFAULTHANDLER=1
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+export TOKENIZERS_PARALLELISM=false
+export OMP_NUM_THREADS=2
+export OPENBLAS_NUM_THREADS=1
+
+CRC_CONTROLLER_PYTHON="${CRC_CONTROLLER_PYTHON:-$PWD/.venv/bin/python}"
+CRC_RUNTIME_CONFIG="${CRC_RUNTIME_CONFIG:?Set CRC_RUNTIME_CONFIG to the CRC deployment JSON}"
+test -x "$CRC_CONTROLLER_PYTHON"
+test -f "$CRC_RUNTIME_CONFIG"
+
+mkdir -p logs
+exec "$CRC_CONTROLLER_PYTHON" -u scripts/launch_robocasa365_batch.py \
+    --runtime-config "$CRC_RUNTIME_CONFIG" "$@"

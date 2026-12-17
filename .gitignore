@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.so
+.pytest_cache/
+
+# Evaluation outputs, checkpoints and data
+runs/
+logs/
+checkpoints/
+outputs/
+wandb/
+data/
+hf_cache/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.hdf5
+*.h5
+*.pkl
+*.npz
+*.mp4
+
+# Environments
+.env
+.venv/
+.venv-*/
+venv/
+
+# Machine-specific host files (copy configs/hosts/example.yaml)
+configs/hosts/*.yaml
+!configs/hosts/example.yaml
+
+# Editors, tools, OS
+.vscode/
+.idea/
+.claude/
+.codex/
+.DS_Store
+Thumbs.db

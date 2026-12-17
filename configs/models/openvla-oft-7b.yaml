@@ -1,0 +1,10 @@
+# OpenVLA-OFT, official per-suite LIBERO checkpoints, authors' eval code (safevla/evalkit/adapters/openvla_oft.py).
+adapter: openvla_oft
+ckpt_id: moojink/openvla-7b-oft-finetuned-libero-{spatial,object,goal,10}
+libero:
+  venv: openvla-oft
+  source: openvla-oft            # configs/hosts/<host>.yaml sources; put on the server's PYTHONPATH
+  server: generic
+  ckpt: moojink/openvla-7b-oft-finetuned-libero-{suite}
+  execute_steps: 8               # GenerateConfig.num_open_loop_steps
+  gripper: openvla

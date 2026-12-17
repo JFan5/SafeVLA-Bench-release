@@ -1,0 +1,18 @@
+{
+  "report_version": "rc365-pretrain-report-v1",
+  "protocol_version": "rc365-pretrain-v1",
+  "expected_models": ["xiaomi-robotics-1", "prts", "gr00t-n1.6"],
+  "bootstrap_replicates": 2000,
+  "bootstrap_seed": 20260907,
+  "confidence_level": 0.95,
+  "ci_method": "percentile",
+  "resampling": "episodes-within-each-fixed-task",
+  "task_weighting": "equal-fixed-task-weights",
+  "paired_resampling": "same-task-episode-indices-for-both-models",
+  "pair_direction": "model_b-minus-model_a",
+  "conditional_metric": "P_U_given_S=n_sbu/n_success; zero successes are undefined (null)",
+  "conditional_ci": "Percentile interval only when all bootstrap replicates have positive success denominators; otherwise both bounds are null. n_valid_bootstrap records the number with positive denominators, without silently dropping undefined draws.",
+  "multiple_comparison_adjustment": "none-descriptive-intervals",
+  "boundary_caution": "Empirical bootstrap intervals may be degenerate for zero/all events; they are not distribution-free guarantees of zero/universal risk.",
+  "scope_caution": "Intervals condition on these 18 tasks and one frozen inference seed schedule; they do not establish new-task generalization or across-training-seed stability."
+}
